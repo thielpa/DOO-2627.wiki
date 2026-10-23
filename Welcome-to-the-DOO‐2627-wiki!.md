@@ -13,29 +13,65 @@ The primary objective of **Iteration 0** is to establish a solid domain model an
 
 To understand the business domain and user interactions, an **EventStorming** workshop was conducted. The model captures the full lifecycle of a game match, from player registration to final score calculation.
 
-### Highlights & Key Elements from the EventStorming Model:
 
-* **Domain Events (Orange Cards):**
-  * Core lifecycle events were identified: `PlayerRegistered`, `MatchmakingRequested`, `GameCreated`, `CategorySelected`, `QuestionPresented`, `AnswerSubmitted`, `RoundCompleted`, and `GameFinished`.
-  * These events represent immutable facts that drive the application flow.
+### 2.1 How to read the board
 
-* **Commands (Blue Cards):**
-  * Direct actions initiated by actors, such as `RegisterPlayer`, `StartGame`, `SelectCategory`, `SubmitAnswer`, and `SurrenderGame`.
+| Color | Meaning | Example from the board |
+|---|---|---|
+| Orange | **Event**: something that happened | `match started` |
+| Blue | **Command**: an action someone asks for | `Start Match` |
+| Yellow | **Aggregate**: handles the command and creates the event | `Match` |
+| Purple | **Policy**: a "when this happens, do that" rule | `when turn deadline is passed, expire match` |
+| Pink | **External system**: a service outside the project | `identity provider` |
 
-* **Aggregates (Yellow Cards):**
-  * **Game Aggregate:** The central domain boundary responsible for maintaining game state, current round index, turn ownership, and score calculation.
-  * **Quiz/Catalog Aggregate:** Manages questions, categories, and correct answers.
-  * **Player Aggregate:** Handles player profile metadata, stats, and active matches list.
+Each command shows who starts it: `user`, `invited user` or `system`.
 
-* **Policies & Business Rules (Purple Cards):**
-  * **Turn Timeout Policy:** If a player does not answer within the time limit (e.g., 20 seconds), an automatic zero-score answer is submitted (`AnswerTimedOut`).
-  * **Match Completion Policy:** When all rounds are finished, the system calculates the winner and updates player ratings.
+### 2.2 Aggregates on the board
 
-* **External Systems (Pink Cards):**
-  * **Push Notification Service:** Alerts players when it is their turn to play or when a match finishes.
-  * **Authentication Provider:** Handles player login and identity verification.
+| Aggregate | Commands it handles |
+|---|---|
+| Player Profile | Create Account, Login, Choose language |
+| Lobby | Select game mode, Start Search for random player, Team Formation |
+| Invitation | Challenge Friend, Accept challenge, Invite players, Accept Team invitation |
+| Tournament | Join Tournament, Assign Tournament group, End Tournament |
+| Match | Start Match, Start round, Choose category, Show Question, Complete match, Expire Match |
+| Rewards | Create Badge, Create Daily Quest, Claim reward |
+| Player invitation | Invite friend, Accept friend request, Expire friend request |
 
----
+### 2.3 Main flow of a match
+
+Start Match → difficulty level chosen → Start round → Choose category → question ready notification sent / received → Show Question → question answered **or** question time expired → solution revealed → round completed → Complete match.
+
+A match can also end early: turn deadline passed → Expire Match → match expired.
+
+### 2.4 Game mode paths
+
+- **Solo:** the system starts a search for a random player, then a random opponent is found.
+- **Solo with Friend:** the player challenges a friend, and the friend accepts the challenge.
+- **Teams:** players are invited and accept the invitation, then the system forms teams and finds an opposing team.
+- **Tournament:** the player joins, gets a tournament group, and games are assigned. The tournament can reach an elimination phase or end.
+
+All paths lead to **Start Match**.
+
+### 2.5 Business rules (policies)
+
+| Rule on the board | Simple meaning |
+|---|---|
+| when solo mode selected, start search for random player | Solo mode starts the opponent search. |
+| when team mode selected or invited player accepted invitation, then start team selection | Team selection starts after Teams is chosen or an invite is accepted. |
+| if difficulty level is agreed by users, then start round | A round starts only when players agree on difficulty. |
+| when turn deadline is passed, expire match | A late turn expires the match. |
+| mark question as wrong and reveal solution | When question time expires, the answer counts as wrong. |
+| when there is a round left -> start next round; otherwise complete match | The next round starts, or the match ends. |
+| when match completed and mode is tournament then either end tournament if it was the last match or proceed to elimination phase or go to next match | A tournament match leads to the end, the elimination phase, or the next match. |
+| if match completed, calculate score and update daily quest status and badge status | After a match, score, daily quests and badges are updated. |
+| when player is invited a notification to this player is sent | Invited players get a notification. |
+| when friend is invited and 48h pass, expire friend request | A friend request expires after 48 hours. |
+
+### 2.6 External systems
+
+- **identity provider:** Account/Profile area.
+- **notification provider:** Match area (between the "question ready notification" events) and Social area (next to `friend invited`).
 
 ## 3. Domain Model (UML Class Diagram)
 
