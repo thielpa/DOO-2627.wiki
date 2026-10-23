@@ -75,6 +75,8 @@ All paths lead to **Start Match**.
 
 ## 3. Domain Model (UML Class Diagram)
 
+
+https://github.com/thielpa/DOO-2627/blob/main/docs/DomainModel.pdf
 ---
 
 ## 4. Component Architecture (UML Component Diagram)
