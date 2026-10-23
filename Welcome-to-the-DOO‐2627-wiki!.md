@@ -75,12 +75,15 @@ All paths lead to **Start Match**.
 
 ## 3. Domain Model (UML Class Diagram)
 
+
 The domain model illustrates the main domain entities, their attributes, associations, and relationships across the system.
 https://github.com/thielpa/DOO-2627/blob/main/docs/DomainModel.pdf
 ---
 
 ## 4. Component Architecture (UML Component Diagram)
 
+
 The component diagram presents the main software components, their dependencies, and interactions with external systems.
+https://github.com/thielpa/DOO-2627/blob/main/docs/ComponentDiagram.pdf
 ---
 
